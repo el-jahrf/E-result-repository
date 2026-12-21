@@ -1,14 +1,11 @@
 ﻿"use client";
 
 import { useEffect, useMemo, useState } from "react";
-import type { ReactNode } from "react";
-import Link from "next/link";
 import {
   PDFDocument,
   StandardFonts,
   rgb,
 } from "pdf-lib";
-import SchoolLogo from "@/components/SchoolLogo";
 
 type Student = {
   id: string;
@@ -291,106 +288,6 @@ async function generatePinPdf(
 
   window.setTimeout(() => URL.revokeObjectURL(url), 30000);
 }
-
-function Icon({
-  name,
-}: {
-  name:
-    | "dashboard"
-    | "students"
-    | "teachers"
-    | "classes"
-    | "subjects"
-    | "enrollment"
-    | "results"
-    | "pin"
-    | "assignments";
-}) {
-  const common = {
-    className: "h-5 w-5 shrink-0",
-    fill: "none",
-    stroke: "currentColor",
-    strokeWidth: 1.8,
-    viewBox: "0 0 24 24",
-  };
-
-  const paths: Record<string, ReactNode> = {
-    dashboard: (
-      <>
-        <rect x="3" y="3" width="7" height="7" rx="1" />
-        <rect x="14" y="3" width="7" height="7" rx="1" />
-        <rect x="3" y="14" width="7" height="7" rx="1" />
-        <rect x="14" y="14" width="7" height="7" rx="1" />
-      </>
-    ),
-    students: (
-      <>
-        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-        <circle cx="9" cy="7" r="4" />
-        <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
-      </>
-    ),
-    teachers: (
-      <>
-        <circle cx="9" cy="7" r="4" />
-        <path d="M3 21v-2a6 6 0 0 1 12 0v2" />
-        <path d="M19 8v6M16 11h6" />
-      </>
-    ),
-    classes: (
-      <>
-        <path d="M3 21h18M5 21V8l7-5 7 5v13" />
-        <path d="M9 21v-6h6v6" />
-      </>
-    ),
-    subjects: (
-      <>
-        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
-        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z" />
-      </>
-    ),
-    enrollment: (
-      <>
-        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-        <circle cx="9" cy="7" r="4" />
-        <path d="M19 8v6M16 11h6" />
-      </>
-    ),
-    results: (
-      <>
-        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
-        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z" />
-        <path d="M8 7h8M8 11h8M8 15h5" />
-      </>
-    ),
-    pin: (
-      <>
-        <path d="M21 10H3M7 6h10l1 4H6l1-4Z" />
-        <path d="M8 14h8M10 18h4M12 10v10" />
-      </>
-    ),
-    assignments: (
-      <>
-        <rect x="3" y="4" width="18" height="16" rx="2" />
-        <path d="M8 9h8M8 13h5M8 17h3" />
-      </>
-    ),
-  };
-
-  return <svg {...common}>{paths[name]}</svg>;
-}
-
-const navigation = [
-  { name: "Dashboard", href: "/admin", icon: "dashboard" },
-  { name: "Students", href: "/admin/students", icon: "students" },
-  { name: "Teachers", href: "/admin/teachers", icon: "teachers" },
-  { name: "Classes", href: "/admin/classes", icon: "classes" },
-  { name: "Subjects", href: "/admin/subjects", icon: "subjects" },
-  { name: "Enrollment", href: "/admin/enrollments/new", icon: "enrollment" },
-  { name: "Results", href: "/admin/results", icon: "results" },
-  { name: "Result PINs", href: "/admin/result-pins", icon: "pin" },
-  { name: "Assignments", href: "/admin/assignments", icon: "assignments" },
-] as const;
 
 export default function ResultPinsPage() {
   const [students, setStudents] = useState<Student[]>([]);
@@ -698,497 +595,441 @@ export default function ResultPinsPage() {
 
   return (
     <main className="min-h-screen bg-[#F7F1E7] text-[#2B211C]">
-      <div className="flex min-h-screen">
-        <aside className="hidden w-64 shrink-0 flex-col border-r border-[#C8A878] bg-[#FFFCF7] lg:flex">
-          <div className="flex h-20 items-center gap-3 border-b border-[#C8A878] px-5">
-            <SchoolLogo
-              size={48}
-              className="rounded-lg bg-white"
-              imageClassName="object-contain"
-            />
-
-            <div>
-              <h1 className="text-sm font-extrabold text-[#2B211C]">
-                RISING FOUNDATION
-              </h1>
-              <p className="text-xs font-semibold tracking-widest text-[#7A5038]">
-                ACADEMY
-              </p>
-            </div>
+      <section className="flex min-w-0 flex-1 flex-col">
+        <header className="flex min-h-20 items-center justify-between border-b border-[#C8A878] bg-[#FFFCF7] px-5 py-4 lg:px-10">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wide text-[#7A5038]">
+              Administration
+            </p>
+            <h2 className="mt-1 text-lg font-bold text-[#2B211C]">
+              Result PINs
+            </h2>
           </div>
 
-          <nav className="flex-1 space-y-1 px-3 py-5">
-            {navigation.map((item) => {
-              const active = item.name === "Result PINs";
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#4A2C20] text-sm font-bold text-white">
+              AD
+            </div>
+            <div className="hidden sm:block">
+              <p className="text-sm font-bold">Admin</p>
+              <p className="text-xs text-[#7A5038]">Administrator</p>
+            </div>
+          </div>
+        </header>
 
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={`flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold transition ${
-                    active
-                      ? "bg-[#4A2C20] text-white"
-                      : "text-[#7A5038] hover:bg-[#EFE3D0]"
-                  }`}
-                >
-                  <Icon name={item.icon} />
-                  {item.name}
-                </Link>
-              );
-            })}
-          </nav>
-
-          <div className="border-t border-[#C8A878] p-4">
-            <div className="rounded-xl border border-[#C8A878] bg-[#F7F1E7] p-4">
-              <p className="text-[10px] font-bold tracking-wider text-[#7A5038]">
-                CURRENT SESSION
+        <div className="flex-1 p-4 sm:p-6 lg:p-10">
+          <div className="mx-auto max-w-7xl space-y-6">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-wide text-[#7A5038]">
+                Student Result Access
               </p>
-              <p className="mt-1 text-sm font-bold text-[#2B211C]">
-                {selectedSession?.name || "No current session"}
-              </p>
-              <p className="mt-1 text-xs text-[#7A5038]">
+              <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
                 Result PIN Management
+              </h1>
+              <p className="mt-2 text-sm text-[#7A5038]">
+                Generate, organise and export student result access PINs.
               </p>
             </div>
-          </div>
-        </aside>
 
-        <section className="flex min-w-0 flex-1 flex-col">
-          <header className="flex min-h-20 items-center justify-between border-b border-[#C8A878] bg-[#FFFCF7] px-5 py-4 lg:px-10">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-[#7A5038]">
-                Administration
-              </p>
-              <h2 className="mt-1 text-lg font-bold text-[#2B211C]">
-                Result PINs
-              </h2>
-            </div>
-
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#4A2C20] text-sm font-bold text-white">
-                AD
+            {error && (
+              <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">
+                {error}
               </div>
-              <div className="hidden sm:block">
-                <p className="text-sm font-bold">Admin</p>
-                <p className="text-xs text-[#7A5038]">Administrator</p>
+            )}
+
+            {message && (
+              <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-700">
+                {message}
               </div>
-            </div>
-          </header>
+            )}
 
-          <div className="flex-1 p-4 sm:p-6 lg:p-10">
-            <div className="mx-auto max-w-7xl space-y-6">
-              <div>
-                <p className="text-xs font-bold uppercase tracking-wide text-[#7A5038]">
-                  Student Result Access
-                </p>
-                <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
-                  Result PIN Management
-                </h1>
-                <p className="mt-2 text-sm text-[#7A5038]">
-                  Generate, organise and export student result access PINs.
-                </p>
-              </div>
-
-              {error && (
-                <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">
-                  {error}
-                </div>
-              )}
-
-              {message && (
-                <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-700">
-                  {message}
-                </div>
-              )}
-
-              <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-                {[
-                  {
-                    label: "Total PINs",
-                    value: resultPins.length,
-                  },
-                  {
-                    label: "Active PINs",
-                    value: resultPins.filter((pin) => pin.isActive).length,
-                  },
-                  {
-                    label: "Inactive PINs",
-                    value: resultPins.filter((pin) => !pin.isActive).length,
-                  },
-                  {
-                    label: "Classes with PINs",
-                    value: groupedClasses.size,
-                  },
-                ].map((item) => (
-                  <div
-                    key={item.label}
-                    className="rounded-xl border border-[#C8A878] bg-[#FFFCF7] p-4 shadow-sm"
-                  >
-                    <p className="text-xs font-semibold text-[#7A5038]">
-                      {item.label}
-                    </p>
-                    <p className="mt-1 text-2xl font-extrabold text-[#4A2C20]">
-                      {item.value}
-                    </p>
-                  </div>
-                ))}
-              </section>
-
-              <section className="overflow-hidden rounded-2xl border border-[#C8A878] bg-[#FFFCF7] shadow-sm">
-                <div className="border-b border-[#C8A878] bg-[#F7F1E7] px-5 py-5 sm:px-6">
-                  <h2 className="font-bold">Generate Result PINs</h2>
-                  <p className="mt-1 text-xs text-[#7A5038]">
-                    Each PIN contains 15 numbers.
+            <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+              {[
+                {
+                  label: "Total PINs",
+                  value: resultPins.length,
+                },
+                {
+                  label: "Active PINs",
+                  value: resultPins.filter((pin) => pin.isActive).length,
+                },
+                {
+                  label: "Inactive PINs",
+                  value: resultPins.filter((pin) => !pin.isActive).length,
+                },
+                {
+                  label: "Classes with PINs",
+                  value: groupedClasses.size,
+                },
+              ].map((item) => (
+                <div
+                  key={item.label}
+                  className="rounded-xl border border-[#C8A878] bg-[#FFFCF7] p-4 shadow-sm"
+                >
+                  <p className="text-xs font-semibold text-[#7A5038]">
+                    {item.label}
+                  </p>
+                  <p className="mt-1 text-2xl font-extrabold text-[#4A2C20]">
+                    {item.value}
                   </p>
                 </div>
+              ))}
+            </section>
 
-                <div className="grid gap-5 p-5 sm:grid-cols-2 lg:grid-cols-4 sm:p-6">
-                  <div>
-                    <label className="mb-2 block text-sm font-bold text-[#4A2C20]">
-                      Academic Session
-                    </label>
-                    <select
-                      value={sessionId}
-                      onChange={(event) => setSessionId(event.target.value)}
-                      className="w-full rounded-xl border border-[#C8A878] bg-white px-3 py-3 text-sm text-[#4A2C20] outline-none focus:ring-1 focus:ring-[#C8A878]"
-                    >
-                      {sessions.map((item) => (
-                        <option key={item.id} value={item.id}>
-                          {item.name}{item.isCurrent ? " (Current)" : ""}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
+            <section className="overflow-hidden rounded-2xl border border-[#C8A878] bg-[#FFFCF7] shadow-sm">
+              <div className="border-b border-[#C8A878] bg-[#F7F1E7] px-5 py-5 sm:px-6">
+                <h2 className="font-bold">Generate Result PINs</h2>
+                <p className="mt-1 text-xs text-[#7A5038]">
+                  Each PIN contains 15 numbers.
+                </p>
+              </div>
 
-                  <div>
-                    <label className="mb-2 block text-sm font-bold text-[#4A2C20]">
-                      Term
-                    </label>
-                    <select
-                      value={term}
-                      onChange={(event) => setTerm(event.target.value)}
-                      className="w-full rounded-xl border border-[#C8A878] bg-white px-3 py-3 text-sm text-[#4A2C20] outline-none focus:ring-1 focus:ring-[#C8A878]"
-                    >
-                      {terms.map((item) => (
-                        <option key={item.value} value={item.value}>
-                          {item.label}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div>
-                    <label className="mb-2 block text-sm font-bold text-[#4A2C20]">
-                      Generate For
-                    </label>
-                    <select
-                      value={mode}
-                      onChange={(event) => {
-                        setMode(event.target.value as GenerationMode);
-                        setStudentId("");
-                        setClassId("");
-                      }}
-                      className="w-full rounded-xl border border-[#C8A878] bg-white px-3 py-3 text-sm text-[#4A2C20] outline-none focus:ring-1 focus:ring-[#C8A878]"
-                    >
-                      <option value="student">Individual Student</option>
-                      <option value="class">Entire Class</option>
-                      <option value="all">All Students</option>
-                    </select>
-                  </div>
-
-                  <div>
-                    <label className="mb-2 block text-sm font-bold text-[#4A2C20]">
-                      Maximum Uses
-                    </label>
-                    <input
-                      type="number"
-                      min="1"
-                      max="99"
-                      value={maxUses}
-                      onChange={(event) => setMaxUses(event.target.value)}
-                      className="w-full rounded-xl border border-[#C8A878] bg-white px-3 py-3 text-sm text-[#4A2C20] outline-none focus:ring-1 focus:ring-[#C8A878]"
-                    />
-                  </div>
-
-                  {mode === "student" && (
-                    <div className="sm:col-span-2 lg:col-span-4">
-                      <label className="mb-2 block text-sm font-bold text-[#4A2C20]">
-                        Find Student by Admission Number
-                      </label>
-
-                      <input
-                        type="search"
-                        value={studentSearch}
-                        onChange={(event) => setStudentSearch(event.target.value)}
-                        placeholder="Search admission number..."
-                        className="mb-3 w-full rounded-xl border border-[#C8A878] bg-white px-4 py-3 text-sm outline-none focus:ring-1 focus:ring-[#C8A878]"
-                      />
-
-                      <select
-                        value={studentId}
-                        onChange={(event) => setStudentId(event.target.value)}
-                        className="w-full rounded-xl border border-[#C8A878] bg-white px-4 py-3 text-sm outline-none focus:ring-1 focus:ring-[#C8A878]"
-                      >
-                        <option value="">Select admission number</option>
-                        {filteredStudents.map((student) => (
-                          <option key={student.id} value={student.id}>
-                            {student.admissionNo}
-                          </option>
-                        ))}
-                      </select>
-
-                      <p className="mt-2 text-xs text-[#7A5038]">
-                        {filteredStudents.length} matching students
-                      </p>
-                    </div>
-                  )}
-
-                  {mode === "class" && (
-                    <div className="sm:col-span-2 lg:col-span-4">
-                      <label className="mb-2 block text-sm font-bold text-[#4A2C20]">
-                        Select Class
-                      </label>
-
-                      <input
-                        type="search"
-                        value={classSearch}
-                        onChange={(event) => setClassSearch(event.target.value)}
-                        placeholder="Search classes..."
-                        className="mb-3 w-full rounded-xl border border-[#C8A878] bg-white px-4 py-3 text-sm outline-none focus:ring-1 focus:ring-[#C8A878]"
-                      />
-
-                      <select
-                        value={classId}
-                        onChange={(event) => setClassId(event.target.value)}
-                        className="w-full rounded-xl border border-[#C8A878] bg-white px-4 py-3 text-sm outline-none focus:ring-1 focus:ring-[#C8A878]"
-                      >
-                        <option value="">Select a class</option>
-                        {filteredClasses.map((item) => (
-                          <option key={item.id} value={item.id}>
-                            {className(item)}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  )}
+              <div className="grid gap-5 p-5 sm:grid-cols-2 lg:grid-cols-4 sm:p-6">
+                <div>
+                  <label className="mb-2 block text-sm font-bold text-[#4A2C20]">
+                    Academic Session
+                  </label>
+                  <select
+                    value={sessionId}
+                    onChange={(event) => setSessionId(event.target.value)}
+                    className="w-full rounded-xl border border-[#C8A878] bg-white px-3 py-3 text-sm text-[#4A2C20] outline-none focus:ring-1 focus:ring-[#C8A878]"
+                  >
+                    {sessions.map((item) => (
+                      <option key={item.id} value={item.id}>
+                        {item.name}{item.isCurrent ? " (Current)" : ""}
+                      </option>
+                    ))}
+                  </select>
                 </div>
 
-                <div className="flex flex-wrap gap-3 border-t border-[#C8A878] px-5 py-5 sm:px-6">
-                  <button
-                    type="button"
-                    onClick={generatePins}
-                    disabled={
-                      generating ||
-                      !sessionId ||
-                      (mode === "student" && !studentId) ||
-                      (mode === "class" && !classId)
-                    }
-                    className="rounded-xl bg-[#4A2C20] px-5 py-3 text-sm font-bold text-white hover:bg-[#392117] disabled:cursor-not-allowed disabled:opacity-50"
+                <div>
+                  <label className="mb-2 block text-sm font-bold text-[#4A2C20]">
+                    Term
+                  </label>
+                  <select
+                    value={term}
+                    onChange={(event) => setTerm(event.target.value)}
+                    className="w-full rounded-xl border border-[#C8A878] bg-white px-3 py-3 text-sm text-[#4A2C20] outline-none focus:ring-1 focus:ring-[#C8A878]"
                   >
-                    {generating
-                      ? "Generating..."
-                      : mode === "student"
-                        ? "Generate PIN"
-                        : mode === "class"
-                          ? "Generate Missing Class PINs"
-                          : "Generate Missing PINs for All Students"}
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => downloadPdf(activePins)}
-                    disabled={activePins.length === 0 || exporting}
-                    className="rounded-xl border border-[#C8A878] bg-[#FFFCF7] px-5 py-3 text-sm font-bold text-[#4A2C20] hover:bg-[#F7F1E7] disabled:cursor-not-allowed disabled:opacity-50"
-                  >
-                    {exporting
-                      ? "Creating PDF..."
-                      : `Download All Active PINs (${
-                          resultPins.filter((pin) => pin.isActive).length
-                        })`}
-                  </button>
+                    {terms.map((item) => (
+                      <option key={item.value} value={item.value}>
+                        {item.label}
+                      </option>
+                    ))}
+                  </select>
                 </div>
-              </section>
 
-              <section className="overflow-hidden rounded-2xl border border-[#C8A878] bg-[#FFFCF7] shadow-sm">
-                <div className="border-b border-[#C8A878] bg-[#F7F1E7] p-5 sm:p-6">
-                  <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-                    <div>
-                      <h2 className="font-bold">Generated PINs</h2>
-                      <p className="mt-1 text-xs text-[#7A5038]">
-                        {selectedSession?.name || "Selected session"} · {termLabel}
-                      </p>
-                    </div>
+                <div>
+                  <label className="mb-2 block text-sm font-bold text-[#4A2C20]">
+                    Generate For
+                  </label>
+                  <select
+                    value={mode}
+                    onChange={(event) => {
+                      setMode(event.target.value as GenerationMode);
+                      setStudentId("");
+                      setClassId("");
+                    }}
+                    className="w-full rounded-xl border border-[#C8A878] bg-white px-3 py-3 text-sm text-[#4A2C20] outline-none focus:ring-1 focus:ring-[#C8A878]"
+                  >
+                    <option value="student">Individual Student</option>
+                    <option value="class">Entire Class</option>
+                    <option value="all">All Students</option>
+                  </select>
+                </div>
 
-                    <span className="w-fit rounded-lg border border-[#C8A878] bg-white px-3 py-2 text-xs font-semibold text-[#7A5038]">
-                      {resultPins.length} PINs found
-                    </span>
-                  </div>
-
+                <div>
+                  <label className="mb-2 block text-sm font-bold text-[#4A2C20]">
+                    Maximum Uses
+                  </label>
                   <input
-                    type="search"
-                    value={pinSearch}
-                    onChange={(event) => setPinSearch(event.target.value)}
-                    placeholder="Search by admission number, student, PIN or class..."
-                    className="mt-4 w-full rounded-xl border border-[#C8A878] bg-white px-4 py-3 text-sm outline-none focus:ring-1 focus:ring-[#C8A878]"
+                    type="number"
+                    min="1"
+                    max="99"
+                    value={maxUses}
+                    onChange={(event) => setMaxUses(event.target.value)}
+                    className="w-full rounded-xl border border-[#C8A878] bg-white px-3 py-3 text-sm text-[#4A2C20] outline-none focus:ring-1 focus:ring-[#C8A878]"
                   />
                 </div>
 
-                <div className="border-b border-[#C8A878] p-4">
-                  <div className="flex flex-wrap gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setSelectedClass("ALL")}
-                      className={`rounded-lg px-3 py-2 text-xs font-bold ${
-                        selectedClass === "ALL"
-                          ? "bg-[#4A2C20] text-white"
-                          : "border border-[#C8A878] bg-white text-[#7A5038]"
-                      }`}
+                {mode === "student" && (
+                  <div className="sm:col-span-2 lg:col-span-4">
+                    <label className="mb-2 block text-sm font-bold text-[#4A2C20]">
+                      Find Student by Admission Number
+                    </label>
+
+                    <input
+                      type="search"
+                      value={studentSearch}
+                      onChange={(event) => setStudentSearch(event.target.value)}
+                      placeholder="Search admission number..."
+                      className="mb-3 w-full rounded-xl border border-[#C8A878] bg-white px-4 py-3 text-sm outline-none focus:ring-1 focus:ring-[#C8A878]"
+                    />
+
+                    <select
+                      value={studentId}
+                      onChange={(event) => setStudentId(event.target.value)}
+                      className="w-full rounded-xl border border-[#C8A878] bg-white px-4 py-3 text-sm outline-none focus:ring-1 focus:ring-[#C8A878]"
                     >
-                      All Classes ({filteredPins.length})
-                    </button>
+                      <option value="">Select admission number</option>
+                      {filteredStudents.map((student) => (
+                        <option key={student.id} value={student.id}>
+                          {student.admissionNo}
+                        </option>
+                      ))}
+                    </select>
 
-                    {classes.map((item) => {
-                      const count = groupedClasses.get(item.id) || 0;
+                    <p className="mt-2 text-xs text-[#7A5038]">
+                      {filteredStudents.length} matching students
+                    </p>
+                  </div>
+                )}
 
-                      if (!count) return null;
+                {mode === "class" && (
+                  <div className="sm:col-span-2 lg:col-span-4">
+                    <label className="mb-2 block text-sm font-bold text-[#4A2C20]">
+                      Select Class
+                    </label>
 
-                      return (
-                        <button
-                          type="button"
-                          key={item.id}
-                          onClick={() => setSelectedClass(item.id)}
-                          className={`rounded-lg px-3 py-2 text-xs font-bold ${
-                            selectedClass === item.id
-                              ? "bg-[#4A2C20] text-white"
-                              : "border border-[#C8A878] bg-white text-[#7A5038]"
-                          }`}
-                        >
-                          {className(item)} ({count})
-                        </button>
-                      );
-                    })}
+                    <input
+                      type="search"
+                      value={classSearch}
+                      onChange={(event) => setClassSearch(event.target.value)}
+                      placeholder="Search classes..."
+                      className="mb-3 w-full rounded-xl border border-[#C8A878] bg-white px-4 py-3 text-sm outline-none focus:ring-1 focus:ring-[#C8A878]"
+                    />
 
-                    {(groupedClasses.get("UNASSIGNED") || 0) > 0 && (
+                    <select
+                      value={classId}
+                      onChange={(event) => setClassId(event.target.value)}
+                      className="w-full rounded-xl border border-[#C8A878] bg-white px-4 py-3 text-sm outline-none focus:ring-1 focus:ring-[#C8A878]"
+                    >
+                      <option value="">Select a class</option>
+                      {filteredClasses.map((item) => (
+                        <option key={item.id} value={item.id}>
+                          {className(item)}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+              </div>
+
+              <div className="flex flex-wrap gap-3 border-t border-[#C8A878] px-5 py-5 sm:px-6">
+                <button
+                  type="button"
+                  onClick={generatePins}
+                  disabled={
+                    generating ||
+                    !sessionId ||
+                    (mode === "student" && !studentId) ||
+                    (mode === "class" && !classId)
+                  }
+                  className="rounded-xl bg-[#4A2C20] px-5 py-3 text-sm font-bold text-white hover:bg-[#392117] disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {generating
+                    ? "Generating..."
+                    : mode === "student"
+                      ? "Generate PIN"
+                      : mode === "class"
+                        ? "Generate Missing Class PINs"
+                        : "Generate Missing PINs for All Students"}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => downloadPdf(activePins)}
+                  disabled={activePins.length === 0 || exporting}
+                  className="rounded-xl border border-[#C8A878] bg-[#FFFCF7] px-5 py-3 text-sm font-bold text-[#4A2C20] hover:bg-[#F7F1E7] disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {exporting
+                    ? "Creating PDF..."
+                    : `Download All Active PINs (${
+                        resultPins.filter((pin) => pin.isActive).length
+                      })`}
+                </button>
+              </div>
+            </section>
+
+            <section className="overflow-hidden rounded-2xl border border-[#C8A878] bg-[#FFFCF7] shadow-sm">
+              <div className="border-b border-[#C8A878] bg-[#F7F1E7] p-5 sm:p-6">
+                <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+                  <div>
+                    <h2 className="font-bold">Generated PINs</h2>
+                    <p className="mt-1 text-xs text-[#7A5038]">
+                      {selectedSession?.name || "Selected session"} · {termLabel}
+                    </p>
+                  </div>
+
+                  <span className="w-fit rounded-lg border border-[#C8A878] bg-white px-3 py-2 text-xs font-semibold text-[#7A5038]">
+                    {resultPins.length} PINs found
+                  </span>
+                </div>
+
+                <input
+                  type="search"
+                  value={pinSearch}
+                  onChange={(event) => setPinSearch(event.target.value)}
+                  placeholder="Search by admission number, student, PIN or class..."
+                  className="mt-4 w-full rounded-xl border border-[#C8A878] bg-white px-4 py-3 text-sm outline-none focus:ring-1 focus:ring-[#C8A878]"
+                />
+              </div>
+
+              <div className="border-b border-[#C8A878] p-4">
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedClass("ALL")}
+                    className={`rounded-lg px-3 py-2 text-xs font-bold ${
+                      selectedClass === "ALL"
+                        ? "bg-[#4A2C20] text-white"
+                        : "border border-[#C8A878] bg-white text-[#7A5038]"
+                    }`}
+                  >
+                    All Classes ({filteredPins.length})
+                  </button>
+
+                  {classes.map((item) => {
+                    const count = groupedClasses.get(item.id) || 0;
+
+                    if (!count) return null;
+
+                    return (
                       <button
                         type="button"
-                        onClick={() => setSelectedClass("UNASSIGNED")}
+                        key={item.id}
+                        onClick={() => setSelectedClass(item.id)}
                         className={`rounded-lg px-3 py-2 text-xs font-bold ${
-                          selectedClass === "UNASSIGNED"
+                          selectedClass === item.id
                             ? "bg-[#4A2C20] text-white"
                             : "border border-[#C8A878] bg-white text-[#7A5038]"
                         }`}
                       >
-                        Unassigned ({groupedClasses.get("UNASSIGNED")})
+                        {className(item)} ({count})
                       </button>
-                    )}
-                  </div>
+                    );
+                  })}
+
+                  {(groupedClasses.get("UNASSIGNED") || 0) > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setSelectedClass("UNASSIGNED")}
+                      className={`rounded-lg px-3 py-2 text-xs font-bold ${
+                        selectedClass === "UNASSIGNED"
+                          ? "bg-[#4A2C20] text-white"
+                          : "border border-[#C8A878] bg-white text-[#7A5038]"
+                      }`}
+                    >
+                      Unassigned ({groupedClasses.get("UNASSIGNED")})
+                    </button>
+                  )}
                 </div>
+              </div>
 
-                {displayedPins.length === 0 ? (
-                  <div className="px-6 py-14 text-center">
-                    <h3 className="font-bold text-[#2B211C]">
-                      No PINs found
-                    </h3>
-                    <p className="mt-2 text-sm text-[#7A5038]">
-                      Try another search or generate PINs for this session and term.
-                    </p>
-                  </div>
-                ) : (
-                  <div className="overflow-x-auto">
-                    <table className="w-full min-w-[760px] text-left text-sm">
-                      <thead className="border-b border-[#C8A878] bg-[#FFFCF7]">
-                        <tr>
-                          {[
-                            "Admission No.",
-                            "Class",
-                            "PIN",
-                            "Uses",
-                            "Status",
-                            "Actions",
-                          ].map((heading) => (
-                            <th
-                              key={heading}
-                              className="px-5 py-4 text-xs font-bold uppercase tracking-wide text-[#7A5038]"
-                            >
-                              {heading}
-                            </th>
-                          ))}
-                        </tr>
-                      </thead>
-
-                      <tbody className="divide-y divide-[#C8A878]">
-                        {displayedPins.map((pin) => (
-                          <tr
-                            key={pin.id}
-                            className="hover:bg-[#F7F1E7]"
+              {displayedPins.length === 0 ? (
+                <div className="px-6 py-14 text-center">
+                  <h3 className="font-bold text-[#2B211C]">
+                    No PINs found
+                  </h3>
+                  <p className="mt-2 text-sm text-[#7A5038]">
+                    Try another search or generate PINs for this session and term.
+                  </p>
+                </div>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full min-w-[760px] text-left text-sm">
+                    <thead className="border-b border-[#C8A878] bg-[#FFFCF7]">
+                      <tr>
+                        {[
+                          "Admission No.",
+                          "Class",
+                          "PIN",
+                          "Uses",
+                          "Status",
+                          "Actions",
+                        ].map((heading) => (
+                          <th
+                            key={heading}
+                            className="px-5 py-4 text-xs font-bold uppercase tracking-wide text-[#7A5038]"
                           >
-                            <td className="px-5 py-4 font-semibold text-[#2B211C]">
-                              {pin.student.admissionNo}
-                            </td>
-
-                            <td className="px-5 py-4 text-[#7A5038]">
-                              {getClassLabel(pin)}
-                            </td>
-
-                            <td className="px-5 py-4">
-                              <span className="rounded-lg border border-[#C8A878] bg-[#F7F1E7] px-3 py-1.5 font-mono font-bold text-[#2B211C]">
-                                {pin.pin}
-                              </span>
-                            </td>
-
-                            <td className="px-5 py-4 text-[#7A5038]">
-                              {pin.usedCount} / {pin.maxUses}
-                            </td>
-
-                            <td className="px-5 py-4">
-                              <span
-                                className={`rounded-full px-3 py-1 text-xs font-bold ${
-                                  pin.isActive
-                                    ? "bg-emerald-100 text-emerald-700"
-                                    : "bg-[#EFE3D0] text-[#7A5038]"
-                                }`}
-                              >
-                                {pin.isActive ? "Active" : "Inactive"}
-                              </span>
-                            </td>
-
-                            <td className="px-5 py-4">
-                              <div className="flex items-center gap-4">
-                                <button
-                                  type="button"
-                                  disabled={!pin.isActive || exportingPinId === pin.id}
-                                  onClick={() => downloadPdf([pin], true)}
-                                  className="font-bold text-[#4A2C20] hover:underline disabled:opacity-40"
-                                >
-                                  {exportingPinId === pin.id
-                                    ? "Creating..."
-                                    : "PDF"}
-                                </button>
-
-                                <button
-                                  type="button"
-                                  onClick={() => togglePin(pin)}
-                                  className="font-bold text-[#4A2C20] hover:underline"
-                                >
-                                  {pin.isActive ? "Deactivate" : "Activate"}
-                                </button>
-                              </div>
-                            </td>
-                          </tr>
+                            {heading}
+                          </th>
                         ))}
-                      </tbody>
-                    </table>
-                  </div>
-                )}
-              </section>
+                      </tr>
+                    </thead>
 
-              <p className="text-xs leading-5 text-[#7A5038]">
-                Only active PINs can be exported. Deactivated PINs remain in the records and can be activated again.
-              </p>
-            </div>
+                    <tbody className="divide-y divide-[#C8A878]">
+                      {displayedPins.map((pin) => (
+                        <tr
+                          key={pin.id}
+                          className="hover:bg-[#F7F1E7]"
+                        >
+                          <td className="px-5 py-4 font-semibold text-[#2B211C]">
+                            {pin.student.admissionNo}
+                          </td>
+
+                          <td className="px-5 py-4 text-[#7A5038]">
+                            {getClassLabel(pin)}
+                          </td>
+
+                          <td className="px-5 py-4">
+                            <span className="rounded-lg border border-[#C8A878] bg-[#F7F1E7] px-3 py-1.5 font-mono font-bold text-[#2B211C]">
+                              {pin.pin}
+                            </span>
+                          </td>
+
+                          <td className="px-5 py-4 text-[#7A5038]">
+                            {pin.usedCount} / {pin.maxUses}
+                          </td>
+
+                          <td className="px-5 py-4">
+                            <span
+                              className={`rounded-full px-3 py-1 text-xs font-bold ${
+                                pin.isActive
+                                  ? "bg-emerald-100 text-emerald-700"
+                                  : "bg-[#EFE3D0] text-[#7A5038]"
+                              }`}
+                            >
+                              {pin.isActive ? "Active" : "Inactive"}
+                            </span>
+                          </td>
+
+                          <td className="px-5 py-4">
+                            <div className="flex items-center gap-4">
+                              <button
+                                type="button"
+                                disabled={!pin.isActive || exportingPinId === pin.id}
+                                onClick={() => downloadPdf([pin], true)}
+                                className="font-bold text-[#4A2C20] hover:underline disabled:opacity-40"
+                              >
+                                {exportingPinId === pin.id
+                                  ? "Creating..."
+                                  : "PDF"}
+                              </button>
+
+                              <button
+                                type="button"
+                                onClick={() => togglePin(pin)}
+                                className="font-bold text-[#4A2C20] hover:underline"
+                              >
+                                {pin.isActive ? "Deactivate" : "Activate"}
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </section>
+
+            <p className="text-xs leading-5 text-[#7A5038]">
+              Only active PINs can be exported. Deactivated PINs remain in the records and can be activated again.
+            </p>
           </div>
-        </section>
-      </div>
+        </div>
+      </section>
     </main>
   );
 }

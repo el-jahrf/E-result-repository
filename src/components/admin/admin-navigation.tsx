@@ -17,20 +17,10 @@ const navigationItems = [
   { label: "Result PINs", href: "/admin/result-pins", icon: "pin" },
   { label: "Assignments", href: "/admin/assignments", icon: "assignments" },
   { label: "Announcements", href: "/admin/announcements", icon: "announcements" },
+  { label: "Settings", href: "/admin/settings", icon: "settings" },
 ] as const;
 
 type IconName = (typeof navigationItems)[number]["icon"];
-
-const pagesWithExistingDesktopSidebar = [
-  "/admin",
-  "/admin/students",
-  "/admin/teachers",
-  "/admin/subjects",
-  "/admin/assignments",
-  "/admin/enrollments/new",
-  "/admin/results",
-  "/admin/result-pins",
-];
 
 function Icon({ name }: { name: IconName }) {
   const common = {
@@ -139,6 +129,14 @@ function Icon({ name }: { name: IconName }) {
           <path d="M7 13v5M19 9.5a4 4 0 0 1 0 5M21 7a7 7 0 0 1 0 10" />
         </svg>
       );
+
+    case "settings":
+      return (
+        <svg {...common}>
+          <circle cx="12" cy="12" r="3" />
+          <path d="m19.4 15 .1.1a1.7 1.7 0 0 1-2.4 2.4l-.1-.1a1.7 1.7 0 0 0-2.9 1.2v.2a1.7 1.7 0 0 1-3.4 0v-.2a1.7 1.7 0 0 0-2.9-1.2l-.1.1a1.7 1.7 0 0 1-2.4-2.4l.1-.1a1.7 1.7 0 0 0-1.2-2.9H4a1.7 1.7 0 0 1 0-3.4h.2a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a1.7 1.7 0 0 1 2.4-2.4l.1.1a1.7 1.7 0 0 0 2.9-1.2V4a1.7 1.7 0 0 1 3.4 0v.2a1.7 1.7 0 0 0 2.9 1.2l.1-.1a1.7 1.7 0 0 1 2.4 2.4l-.1.1a1.7 1.7 0 0 0 1.2 2.9h.2a1.7 1.7 0 0 1 0 3.4h-.2a1.7 1.7 0 0 0-1.3.9Z" />
+        </svg>
+      );
   }
 }
 
@@ -150,7 +148,7 @@ function NavigationLinks({
   const pathname = usePathname();
 
   return (
-    <nav aria-label="Admin navigation" className="space-y-1">
+    <nav aria-label="Management navigation" className="space-y-1">
       {navigationItems.map((item) => {
         const active =
           item.href === "/admin"
@@ -190,10 +188,6 @@ export default function AdminNavigation() {
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const showSharedDesktopSidebar = !pagesWithExistingDesktopSidebar.some(
-    (path) => pathname === path || pathname.startsWith(`${path}/`),
-  );
-
   useEffect(() => {
     setMobileMenuOpen(false);
   }, [pathname]);
@@ -218,6 +212,7 @@ export default function AdminNavigation() {
 
   return (
     <>
+      {/* Mobile Header */}
       <header className="sticky top-0 z-40 flex min-h-16 items-center gap-3 border-b border-[#C8A878] bg-[#F7F1E7] px-4 shadow-sm lg:hidden">
         <button
           type="button"
@@ -262,12 +257,13 @@ export default function AdminNavigation() {
               RISING FOUNDATION
             </span>
             <span className="block text-xs font-medium text-[#7A5038]">
-              ACADEMY · ADMIN
+              ACADEMY · MANAGEMENT
             </span>
           </span>
         </Link>
       </header>
 
+      {/* Mobile Backdrop */}
       {mobileMenuOpen && (
         <button
           type="button"
@@ -277,9 +273,10 @@ export default function AdminNavigation() {
         />
       )}
 
+      {/* Mobile Sidebar */}
       <aside
         id="mobile-admin-navigation"
-        aria-label="Admin menu"
+        aria-label="Management menu"
         aria-hidden={!mobileMenuOpen}
         className={`fixed inset-y-0 left-0 z-50 flex w-[min(19rem,85vw)] flex-col border-r border-[#C8A878] bg-[#F7F1E7] shadow-xl transition-transform duration-200 lg:hidden ${
           mobileMenuOpen ? "translate-x-0" : "-translate-x-full"
@@ -293,7 +290,7 @@ export default function AdminNavigation() {
                 RISING FOUNDATION
               </p>
               <p className="mt-1 text-xs text-[#7A5038]">
-                ACADEMY · ADMIN PANEL
+                ACADEMY · MANAGEMENT
               </p>
             </div>
           </div>
@@ -336,42 +333,41 @@ export default function AdminNavigation() {
         </div>
       </aside>
 
-      {showSharedDesktopSidebar && (
-        <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-[#C8A878] bg-[#F7F1E7] lg:flex">
-          <Link
-            href="/admin"
-            className="flex min-h-24 items-center gap-3 border-b border-[#C8A878] px-5 py-5"
-          >
-            <SchoolLogo size={48} />
+      {/* Shared Desktop Sidebar — All Management Pages */}
+      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-[#C8A878] bg-[#F7F1E7] lg:flex">
+        <Link
+          href="/admin"
+          className="flex min-h-24 items-center gap-3 border-b border-[#C8A878] px-5 py-5"
+        >
+          <SchoolLogo size={48} />
 
-            <span>
-              <span className="block text-sm font-bold text-[#4A2C20]">
-                RISING FOUNDATION
-              </span>
-              <span className="block text-sm font-semibold text-[#7A5038]">
-                ACADEMY
-              </span>
-              <span className="mt-1 block text-xs text-[#7A5038]">
-                Administration
-              </span>
+          <span>
+            <span className="block text-sm font-bold text-[#4A2C20]">
+              RISING FOUNDATION
             </span>
-          </Link>
+            <span className="block text-sm font-semibold text-[#7A5038]">
+              ACADEMY
+            </span>
+            <span className="mt-1 block text-xs text-[#7A5038]">
+              Management
+            </span>
+          </span>
+        </Link>
 
-          <div className="flex-1 overflow-y-auto p-4">
-            <p className="mb-3 px-4 text-xs font-semibold uppercase tracking-widest text-[#7A5038]">
-              Main Menu
-            </p>
+        <div className="flex-1 overflow-y-auto p-4">
+          <p className="mb-3 px-4 text-xs font-semibold uppercase tracking-widest text-[#7A5038]">
+            Main Menu
+          </p>
 
-            <NavigationLinks />
-          </div>
+          <NavigationLinks />
+        </div>
 
-          <div className="border-t border-[#C8A878] px-5 py-4">
-            <p className="text-xs text-[#7A5038]">
-              Rising Foundation Academy
-            </p>
-          </div>
-        </aside>
-      )}
+        <div className="border-t border-[#C8A878] px-5 py-4">
+          <p className="text-xs text-[#7A5038]">
+            Rising Foundation Academy
+          </p>
+        </div>
+      </aside>
     </>
   );
 }

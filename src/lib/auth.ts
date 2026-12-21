@@ -7,14 +7,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
   providers: [
     Credentials({
       credentials: {
-        login: {
-          label: "Login ID",
-          type: "text",
-        },
-        password: {
-          label: "Password",
-          type: "password",
-        },
+        login: { label: "Login ID", type: "text" },
+        password: { label: "Password", type: "password" },
       },
 
       async authorize(credentials) {
@@ -25,50 +19,70 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         const login = String(credentials.login).trim();
         const password = String(credentials.password);
 
-        let user;
+        let user = null;
 
-        // Student login:
-        // Login ID = Admission Number
-        // Password = Last Name
+        // STUDENT LOGIN: Admission number
         if (!login.includes("@")) {
           const student = await prisma.student.findUnique({
-            where: {
-              admissionNo: login,
-            },
+            where: { admissionNo: login },
             include: {
               user: {
-                include: {
-                  teacher: true,
-                },
+                include: { teacher: true },
               },
             },
           });
 
-          if (!student?.user || !student.user.isActive || !student.isActive) {
-            return null;
-          }
+          if (student) {
+            if (
+              !student.user ||
+              !student.user.isActive ||
+              !student.isActive
+            ) {
+              return null;
+            }
 
-          user = student.user;
+            user = student.user;
+          } else {
+            // MANAGEMENT LOGIN: Username
+            user = await prisma.user.findUnique({
+              where: {
+                username: login.toLowerCase(),
+              },
+              include: { teacher: true },
+            });
+
+            if (!user || user.role !== "ADMIN" || !user.isActive) {
+              return null;
+            }
+          }
         } else {
-          // Admin / Principal / Teacher login:
-          // Login ID = Email
+          // STAFF LOGIN: Email
           user = await prisma.user.findUnique({
             where: {
               email: login.toLowerCase(),
             },
-            include: {
-              teacher: true,
-            },
+            include: { teacher: true },
           });
 
           if (!user || !user.isActive) {
+            return null;
+          }
+
+          // Management can temporarily use email until a username is set.
+          // Once a username exists, management must use that username.
+          if (user.role === "ADMIN" && user.username) {
+            return null;
+          }
+
+          // Only teachers and management accounts are allowed here.
+          if (user.role !== "TEACHER" && user.role !== "ADMIN") {
             return null;
           }
         }
 
         const passwordValid = await bcrypt.compare(
           password,
-          user.passwordHash,
+          user.passwordHash
         );
 
         if (!passwordValid) {
@@ -78,7 +92,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         return {
           id: user.id,
           email: user.email,
-          name: user.email,
+          name: user.username || user.email,
           role: user.role,
           teacherId: user.teacher?.id,
         };
