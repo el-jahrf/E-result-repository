@@ -51,7 +51,11 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
               include: { teacher: true },
             });
 
-            if (!user || user.role !== "ADMIN" || !user.isActive) {
+            if (
+              !user ||
+              !["ADMIN", "PRINCIPAL"].includes(user.role) ||
+              !user.isActive
+            ) {
               return null;
             }
           }
@@ -68,9 +72,11 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
             return null;
           }
 
-          // Management can temporarily use email until a username is set.
-          // Once a username exists, management must use that username.
-          if (user.role === "ADMIN" && user.username) {
+          // Management must use username once one has been set.
+          if (
+            (user.role === "ADMIN" || user.role === "PRINCIPAL") &&
+            user.username
+          ) {
             return null;
           }
 

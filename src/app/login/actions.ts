@@ -1,11 +1,25 @@
 "use server";
 
 import { signIn } from "@/lib/auth";
+import { cookies } from "next/headers";
 
 export type LoginState = {
   error?: string;
   success?: boolean;
 };
+
+function safeRedirectTo(value: FormDataEntryValue | null) {
+  if (
+    typeof value !== "string" ||
+    !value.startsWith("/") ||
+    value.startsWith("//") ||
+    value.includes("\\")
+  ) {
+    return "/login/continue";
+  }
+
+  return value;
+}
 
 export async function loginAction(
   _previousState: LoginState,
@@ -13,6 +27,7 @@ export async function loginAction(
 ): Promise<LoginState> {
   const login = formData.get("login");
   const password = formData.get("password");
+  const redirectTo = safeRedirectTo(formData.get("redirectTo"));
 
   if (
     typeof login !== "string" ||
@@ -25,11 +40,20 @@ export async function loginAction(
     };
   }
 
+  const cookieStore = await cookies();
+
   try {
+    cookieStore.set("rfa_browser_session", "active", {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+      path: "/",
+    });
+
     await signIn("credentials", {
       login: login.trim(),
       password,
-      redirectTo: "/",
+      redirectTo,
     });
 
     return {
@@ -45,6 +69,8 @@ export async function loginAction(
     ) {
       throw error;
     }
+
+    cookieStore.delete("rfa_browser_session");
 
     console.error("LOGIN ERROR:", error);
 

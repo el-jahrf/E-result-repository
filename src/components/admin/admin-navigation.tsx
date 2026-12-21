@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import SchoolLogo from "@/components/SchoolLogo";
+import LogoutButton from "@/components/LogoutButton";
 
 const navigationItems = [
   { label: "Dashboard", href: "/admin", icon: "dashboard" },
@@ -140,6 +141,25 @@ function Icon({ name }: { name: IconName }) {
   }
 }
 
+function LogoutIcon() {
+  return (
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M10 17l5-5-5-5" />
+      <path d="M15 12H3" />
+      <path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6" />
+    </svg>
+  );
+}
+
 function NavigationLinks({
   onNavigate,
 }: {
@@ -181,6 +201,17 @@ function NavigationLinks({
         );
       })}
     </nav>
+  );
+}
+
+function SidebarLogout() {
+  return (
+    <LogoutButton className="flex w-full min-h-11 items-center gap-3 rounded-lg px-4 py-3 text-sm font-semibold text-red-700 transition hover:bg-red-50">
+      <span className="flex h-6 w-6 shrink-0 items-center justify-center">
+        <LogoutIcon />
+      </span>
+      <span>Logout</span>
+    </LogoutButton>
   );
 }
 
@@ -326,14 +357,15 @@ export default function AdminNavigation() {
           />
         </div>
 
-        <div className="border-t border-[#C8A878] px-5 py-4">
-          <p className="text-xs text-[#7A5038]">
+        <div className="border-t border-[#C8A878] px-4 py-3">
+          <SidebarLogout />
+          <p className="mt-3 px-1 text-xs text-[#7A5038]">
             Rising Foundation Academy
           </p>
         </div>
       </aside>
 
-      {/* Shared Desktop Sidebar — All Management Pages */}
+      {/* Shared Desktop Sidebar */}
       <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-[#C8A878] bg-[#F7F1E7] lg:flex">
         <Link
           href="/admin"
@@ -362,8 +394,9 @@ export default function AdminNavigation() {
           <NavigationLinks />
         </div>
 
-        <div className="border-t border-[#C8A878] px-5 py-4">
-          <p className="text-xs text-[#7A5038]">
+        <div className="border-t border-[#C8A878] px-4 py-3">
+          <SidebarLogout />
+          <p className="mt-3 px-1 text-xs text-[#7A5038]">
             Rising Foundation Academy
           </p>
         </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
 type Term = "FIRST" | "SECOND" | "THIRD";
@@ -25,6 +25,46 @@ export default function PinVerificationForm({
   const [pin, setPin] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [prefilled, setPrefilled] = useState(false);
+
+  // Recover the PIN saved when the student scanned the QR code.
+  useEffect(() => {
+    try {
+      const savedPin = sessionStorage.getItem(
+        "rfa_result_pin_handoff",
+      );
+
+      // Also support a direct QR scan when the student is already logged in.
+      const hashParams = new URLSearchParams(
+        window.location.hash.slice(1),
+      );
+
+      const scannedPin = hashParams.get("pin");
+      const recoveredPin = savedPin || scannedPin;
+
+      if (recoveredPin) {
+        setPin(formatPin(recoveredPin));
+        setPrefilled(true);
+
+        // Remove the temporary PIN after recovering it.
+        sessionStorage.removeItem("rfa_result_pin_handoff");
+      }
+
+      // Remove any PIN fragment from the visible address bar.
+      if (window.location.hash) {
+        window.history.replaceState(
+          null,
+          "",
+          window.location.pathname + window.location.search,
+        );
+      }
+    } catch (error) {
+      console.error(
+        "Could not recover scratch-card QR information:",
+        error,
+      );
+    }
+  }, []);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -84,15 +124,24 @@ export default function PinVerificationForm({
 
         <input
           id="resultPin"
-          type="text"
+          type="password"
           inputMode="numeric"
-          autoComplete="off"
+          autoComplete="new-password"
           value={pin}
-          onChange={(event) => setPin(formatPin(event.target.value))}
+          onChange={(event) => {
+            setPin(formatPin(event.target.value));
+            setPrefilled(false);
+          }}
           placeholder="XXXX-XXXX-XXXX-XXX"
           maxLength={18}
           className="w-full rounded-xl border border-[#C8A878] bg-white px-4 py-3 text-center text-lg font-semibold tracking-widest text-[#2B211C] outline-none placeholder:text-sm placeholder:font-normal placeholder:tracking-normal focus:border-[#4A2C20] focus:ring-2 focus:ring-[#C8A878]/40"
         />
+
+        {prefilled && (
+          <p className="mt-2 text-center text-xs font-medium text-green-700">
+            Scratch card PIN loaded successfully.
+          </p>
+        )}
       </div>
 
       {error && (
@@ -103,10 +152,10 @@ export default function PinVerificationForm({
 
       <button
         type="submit"
-        disabled={loading}
+        disabled={loading || !sessionId}
         className="w-full rounded-xl bg-[#4A2C20] px-5 py-3.5 text-sm font-bold text-white transition hover:bg-[#7A5038] disabled:cursor-not-allowed disabled:opacity-60"
       >
-        {loading ? "Verifying PIN..." : "Verify Result PIN"}
+        {loading ? "Verifying PIN..." : "VIEW RESULT"}
       </button>
     </form>
   );

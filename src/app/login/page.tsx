@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import Link from "next/link";
 import SchoolLogo from "@/components/SchoolLogo";
 import { loginAction } from "./actions";
@@ -9,11 +9,53 @@ const initialState = {
   error: "",
 };
 
+function getSafeRedirect(value: string | null) {
+  if (
+    !value ||
+    !value.startsWith("/") ||
+    value.startsWith("//") ||
+    value.includes("\\")
+  ) {
+    return "/login/continue";
+  }
+
+  return value;
+}
+
 export default function LoginPage() {
   const [state, formAction, pending] = useActionState(
     loginAction,
     initialState,
   );
+
+  const [redirectTo, setRedirectTo] = useState("/login/continue");
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+
+    setRedirectTo(getSafeRedirect(params.get("redirectTo")));
+
+    // Receive a result PIN passed through a QR-code URL.
+    const hashParams = new URLSearchParams(
+      window.location.hash.slice(1),
+    );
+
+    const pin = hashParams.get("pin");
+
+    if (pin?.trim()) {
+      sessionStorage.setItem(
+        "rfa_result_pin_handoff",
+        pin.trim(),
+      );
+
+      // Remove the PIN from the browser address bar.
+      window.history.replaceState(
+        null,
+        "",
+        window.location.pathname + window.location.search,
+      );
+    }
+  }, []);
 
   return (
     <main className="min-h-screen bg-school text-school">
@@ -25,7 +67,6 @@ export default function LoginPage() {
           <div className="pointer-events-none absolute -bottom-32 -left-32 h-64 w-64 rounded-full border-[40px] border-accent/10 sm:-bottom-40 sm:-left-40 sm:h-[30rem] sm:w-[30rem] sm:border-[60px]" />
 
           <div className="relative z-10 flex h-full flex-col p-5 sm:p-8 lg:min-h-screen lg:p-12 xl:p-16">
-            {/* School logo and name */}
             <div className="flex items-center gap-3 sm:gap-5">
               <SchoolLogo
                 size={80}
@@ -49,7 +90,6 @@ export default function LoginPage() {
               </div>
             </div>
 
-            {/* School introduction */}
             <div className="my-6 max-w-2xl sm:my-8 lg:my-auto lg:py-16">
               <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-accent/30 bg-white/5 px-3 py-1.5 sm:mb-6 sm:px-4 sm:py-2">
                 <span className="h-2 w-2 shrink-0 rounded-full bg-accent" />
@@ -98,7 +138,6 @@ export default function LoginPage() {
               </div>
             </div>
 
-            {/* School address and copyright */}
             <div className="border-t border-white/10 pt-4 sm:pt-6">
               <p className="max-w-xl text-[10px] leading-4 text-accent sm:text-xs sm:leading-5">
                 <span className="font-semibold text-accent">
@@ -138,6 +177,12 @@ export default function LoginPage() {
 
             <div className="school-card rounded-2xl p-5 shadow-[0_20px_60px_rgba(74,44,32,0.10)] sm:rounded-3xl sm:p-8">
               <form action={formAction} className="space-y-5">
+                <input
+                  type="hidden"
+                  name="redirectTo"
+                  value={redirectTo}
+                />
+
                 {state.error && (
                   <div
                     role="alert"
@@ -165,15 +210,15 @@ export default function LoginPage() {
                     id="login"
                     name="login"
                     type="text"
-                    placeholder="Email or admission number"
+                    placeholder="Username, email or admission number"
                     required
                     autoComplete="username"
                     className="school-input bg-school px-4 py-3.5 text-sm placeholder:text-muted focus:bg-surface"
                   />
 
                   <p className="mt-2 text-[11px] leading-5 text-muted">
-                    Students use their admission number. Staff use their email
-                    address.
+                    Students use their admission number, teachers use email,
+                    and management uses their username.
                   </p>
                 </div>
 

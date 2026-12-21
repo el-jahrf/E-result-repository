@@ -103,13 +103,24 @@ export default async function TeacherDashboard() {
       <main className="min-h-screen bg-school p-6">
         <div className="mx-auto max-w-5xl">
           <div className="school-card p-8">
-            <h1 className="text-2xl font-semibold text-primary">
-              Teacher Dashboard
-            </h1>
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <h1 className="text-2xl font-semibold text-primary">
+                  Teacher Dashboard
+                </h1>
 
-            <p className="mt-2 text-sm text-muted">
-              Welcome, {teacher.firstName} {teacher.lastName}.
-            </p>
+                <p className="mt-2 text-sm text-muted">
+                  Welcome, {teacher.firstName} {teacher.lastName}.
+                </p>
+              </div>
+
+              <Link
+                href="/teacher/settings"
+                className="inline-flex items-center justify-center rounded-lg border border-school bg-surface px-4 py-2.5 text-sm font-medium text-secondary transition hover:bg-school"
+              >
+                Settings
+              </Link>
+            </div>
 
             <div className="mt-6 rounded-lg border border-warning bg-school p-4 text-sm text-warning">
               No current academic session has been configured yet.
@@ -264,12 +275,21 @@ export default async function TeacherDashboard() {
             </p>
           </div>
 
-          <div className="school-card px-4 py-3 text-sm">
-            <p className="font-medium text-primary">
-              {currentSession.name}
-            </p>
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <div className="school-card px-4 py-3 text-sm">
+              <p className="font-medium text-primary">
+                {currentSession.name}
+              </p>
 
-            <p className="text-muted">Current Academic Session</p>
+              <p className="text-muted">Current Academic Session</p>
+            </div>
+
+            <Link
+              href="/teacher/settings"
+              className="inline-flex items-center justify-center rounded-lg border border-school bg-surface px-5 py-3 text-sm font-medium text-secondary transition hover:bg-school"
+            >
+              Settings
+            </Link>
           </div>
         </div>
 

@@ -30,19 +30,34 @@ export default async function StudentResultsPage({
     term?: string | string[];
   }>;
 }) {
+  const params = await searchParams;
+  const requestedSessionId = getParam(params.sessionId);
+  const requestedTerm = getParam(params.term);
+
+  // Preserve the requested session and term when login is required.
+  const resultPath = new URLSearchParams();
+
+  if (requestedSessionId) {
+    resultPath.set("sessionId", requestedSessionId);
+  }
+
+  if (requestedTerm) {
+    resultPath.set("term", requestedTerm);
+  }
+
+  const requestedUrl = `/student/results${
+    resultPath.toString() ? `?${resultPath.toString()}` : ""
+  }`;
+
   const session = await auth();
 
   if (!session?.user) {
-    redirect("/login");
+    redirect(`/login?redirectTo=${encodeURIComponent(requestedUrl)}`);
   }
 
   if (session.user.role !== "STUDENT") {
     redirect("/");
   }
-
-  const params = await searchParams;
-  const requestedSessionId = getParam(params.sessionId);
-  const requestedTerm = getParam(params.term);
 
   const student = await prisma.student.findUnique({
     where: { userId: session.user.id },
@@ -87,7 +102,6 @@ export default async function StudentResultsPage({
     ) ??
     availableSessions[0];
 
-  // Get available terms directly from the Enrollment records.
   const availableTerms: Term[] = selectedSession
     ? Array.from(
         new Set(
@@ -107,7 +121,6 @@ export default async function StudentResultsPage({
       ? (requestedTerm as Term)
       : availableTerms[0] ?? "FIRST";
 
-  // Match the actual enrollment by session and its own term field.
   const selectedEnrollment = student.enrollments.find(
     (enrollment) =>
       enrollment.sessionId === selectedSession?.id &&
@@ -315,7 +328,8 @@ export default async function StudentResultsPage({
           </h1>
 
           <p className="mt-2 text-sm text-[#7A5038]">
-            Enter your result PIN to access your published result.
+            Your scratch card details have been loaded. Verify your PIN
+            to access your published result.
           </p>
         </div>
 

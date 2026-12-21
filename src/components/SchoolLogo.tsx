@@ -15,18 +15,16 @@ export default function SchoolLogo({
 }: SchoolLogoProps) {
   return (
     <span
-      className={`flex shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[#C8A878] bg-[#4A2C20] p-1 ${
-        className || ""
-      }`}
+      className={`relative block shrink-0 overflow-hidden rounded-[9px] border border-[#C8A878] bg-[#4A2C20] shadow-sm ${className || ""}`}
       style={{ width: size, height: size }}
     >
       <Image
         src="/school-logo.png"
         alt="Rising Foundation Academy logo"
-        width={size}
-        height={size}
+        fill
         priority={priority}
-        className={`h-full w-full object-contain ${imageClassName || ""}`}
+        sizes={`${size}px`}
+        className={`rounded-[8px] object-cover ${imageClassName || ""}`}
       />
     </span>
   );

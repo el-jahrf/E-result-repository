@@ -1,7 +1,10 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import SchoolLogo from "@/components/SchoolLogo";
+import LogoutButton from "@/components/LogoutButton";
 import ClearResultPin from "./results/ClearResultPin";
 
 type Term = "FIRST" | "SECOND" | "THIRD";
@@ -106,6 +109,12 @@ export default async function StudentDashboard({
             Your login account is not currently linked to a student profile.
             Please contact the school administrator.
           </p>
+
+          <div className="mt-6">
+            <LogoutButton className="school-button px-6 py-3 text-sm font-semibold">
+              Logout
+            </LogoutButton>
+          </div>
         </div>
       </main>
     );
@@ -169,18 +178,42 @@ export default async function StudentDashboard({
 
   return (
     <main className="min-h-screen bg-school text-school">
-      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
-        {/* Premium Liquid Glass Welcome Header */}
+      <div className="mx-auto max-w-7xl px-2 py-4 sm:px-6 sm:py-6">
+
+        {/* STUDENT NAVIGATION */}
+        <nav className="mb-6 flex w-full flex-nowrap items-center justify-between gap-2 rounded-2xl border border-[#C8A878]/50 bg-white px-3 py-3 shadow-sm sm:px-5">
+          <Link
+            href="/student"
+            className="flex min-w-0 flex-nowrap items-center gap-2 sm:gap-3"
+          >
+            <SchoolLogo size={48} priority />
+
+            <div className="flex min-w-0 flex-nowrap items-center gap-2 sm:gap-3">
+              <p className="whitespace-nowrap text-[9px] font-extrabold tracking-tight text-[#4A2C20] sm:text-sm sm:tracking-wide">
+                RISING FOUNDATION ACADEMY
+              </p>
+
+              <span className="h-5 w-px shrink-0 bg-[#C8A878]" />
+
+              <p className="whitespace-nowrap text-[9px] font-medium text-[#806B5D] sm:text-xs">
+                Student Portal
+              </p>
+            </div>
+          </Link>
+
+          <LogoutButton className="shrink-0 rounded-lg border border-red-200 bg-red-50 px-2.5 py-2 text-[11px] font-bold text-red-700 transition hover:bg-red-100 sm:rounded-xl sm:px-5 sm:py-2.5 sm:text-sm">
+            Logout
+          </LogoutButton>
+        </nav>
+
+        {/* PREMIUM LIQUID GLASS WELCOME HEADER */}
         <header className="relative isolate overflow-hidden rounded-[2rem] border border-[#C8A878]/40 bg-[#321b14] shadow-[0_20px_60px_-20px_rgba(40,20,10,0.45)]">
-          {/* Deep brown background lighting */}
           <div className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-br from-[#76503a] via-[#4A2C20] to-[#24130f]" />
 
-          {/* Ambient glass reflections */}
           <div className="pointer-events-none absolute -right-20 -top-32 -z-10 h-80 w-80 rounded-full bg-[#E8C99B]/20 blur-[90px]" />
 
           <div className="pointer-events-none absolute -bottom-40 left-1/4 -z-10 h-80 w-80 rounded-full bg-[#A97853]/25 blur-[100px]" />
 
-          {/* Glossy surface */}
           <div className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-br from-white/[0.16] via-transparent to-black/[0.18]" />
 
           <div className="relative p-6 sm:p-9 lg:p-10">
@@ -210,7 +243,6 @@ export default async function StudentDashboard({
                 <div className="mt-6 h-1 w-16 rounded-full bg-gradient-to-r from-[#E7C493] to-transparent" />
               </div>
 
-              {/* Glass Admission Number Card */}
               <div className="relative w-full overflow-hidden rounded-2xl border border-white/25 bg-white/[0.12] p-5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.25),0_12px_30px_rgba(0,0,0,0.12)] backdrop-blur-2xl md:max-w-[245px]">
                 <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/80 to-transparent" />
 
@@ -236,10 +268,10 @@ export default async function StudentDashboard({
             </div>
           </div>
 
-          {/* Bottom glass edge */}
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#E5C28D]/60 to-transparent" />
         </header>
 
+        {/* STUDENT INFORMATION */}
         <section className="school-card mt-6 p-6">
           <div className="grid gap-6 md:grid-cols-3">
             <div>
@@ -274,6 +306,7 @@ export default async function StudentDashboard({
           </div>
         </section>
 
+        {/* RESULT PERIOD SELECTION */}
         <section className="school-card mt-6 p-6">
           <div>
             <p className="text-sm font-semibold uppercase tracking-wide text-secondary">
@@ -361,6 +394,7 @@ export default async function StudentDashboard({
           )}
         </section>
 
+        {/* SELECTED TERM */}
         <section className="mt-6">
           <div className="school-card p-6">
             <p className="text-sm font-medium text-muted">
@@ -373,6 +407,7 @@ export default async function StudentDashboard({
           </div>
         </section>
 
+        {/* RESULTS AND ANNOUNCEMENTS */}
         <section className="mt-8 grid gap-6 md:grid-cols-2">
           <div className="school-card rounded-3xl p-8">
             <p className="text-sm font-semibold uppercase tracking-wide text-secondary">
@@ -456,6 +491,7 @@ export default async function StudentDashboard({
           </div>
         </section>
 
+        {/* FOOTER */}
         <footer className="mt-8 text-center text-sm text-muted">
           <p className="font-semibold text-primary">
             RISING FOUNDATION ACADEMY
